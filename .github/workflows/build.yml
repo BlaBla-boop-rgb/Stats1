@@ -1,0 +1,38 @@
+name: build
+on: [push, pull_request, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v6
+      - name: ordnerstruktur herstellen
+        run: |
+          mkdir -p gradle/wrapper src/main/resources
+          for f in gradle-wrapper.jar gradle-wrapper.properties; do
+            if [ -f "$f" ]; then mv "$f" gradle/wrapper/; fi
+          done
+          for f in *.java; do
+            if [ -f "$f" ]; then
+              pkg=$(grep -m1 -oP '^package\s+\K[\w.]+' "$f")
+              mkdir -p "src/main/java/${pkg//.//}"
+              mv "$f" "src/main/java/${pkg//.//}/"
+            fi
+          done
+          if [ -f fabric.mod.json ]; then mv fabric.mod.json src/main/resources/; fi
+          find . -path ./.git -prune -o -type f -print
+      - name: setup jdk
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'microsoft'
+      - name: make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: build
+        run: ./gradlew build --stacktrace
+      - name: upload mod jar
+        uses: actions/upload-artifact@v7
+        with:
+          name: PlayerOverview
+          path: build/libs/

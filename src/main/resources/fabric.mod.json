@@ -1,0 +1,19 @@
+{
+	"schemaVersion": 1,
+	"id": "playeroverview",
+	"version": "${version}",
+	"name": "Player Overview",
+	"description": "/overview <Spieler> zeigt den Skin des Spielers als drehbares 3D-Modell.",
+	"authors": ["BlaBla-boop-rgb"],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": ["dev.overview.OverviewClient"]
+	},
+	"depends": {
+		"fabricloader": ">=0.19.5",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}
